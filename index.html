@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MY FARM — Gieo Trồng Qua Games, Thu Hoạch Tận Tay</title>
+  <link rel="icon" href="logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="data.js"></script>
+  <script defer src="svg-plants.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+        <div class="brand-logo">
+          <img src="logo.png" alt="MY FARM Logo" class="brand-logo-img" />
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title"><span class="brand-tag">SV_STARTUP IX</span></div>
+          <div class="brand-sub">Gieo Trồng Qua Games - Thu Hoạch Tận Tay</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Điều hướng chính">
+        <button class="nav-tab active" data-tab="garden">🌱 Vườn Tương Tác</button>
+        <button class="nav-tab" data-tab="catalog">🌿 Kho Giống Cây</button>
+        <button class="nav-tab" data-tab="ai">🤖 Trợ Lý AI &amp; Cộng Đồng</button>
+        <button class="nav-tab" data-tab="project">📊 Dự Án MY FARM</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="stat-pill" title="Tổng sản lượng đã thu hoạch">
+          <span>🧺 Đã thu:</span>
+          <strong id="totalHarvestedBadge">0.0 kg</strong>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="resetDemoBtn" title="Khôi phục dữ liệu vườn mẫu">
+          ↺ Đặt lại mẫu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- TAB 1: VƯỜN TƯƠNG TÁC -->
+    <section class="tab-panel active" id="tab-garden">
+      <!-- Garden Status & Time-Lapse Control Bar -->
+      <div class="garden-toolbar card">
+        <div class="garden-identity">
+          <div class="garden-name-row">
+            <span class="badge badge-green">📍 Làng ĐH Quốc gia TP.HCM • Lô 500 m²</span>
+            <span class="badge badge-blue" id="activePackageBadge">Gói Gia Đình (7 m²)</span>
+          </div>
+          <div class="garden-title-edit">
+            <h1 id="gardenNameHeading">Khu Vườn Nhà Hope</h1>
+            <button class="icon-btn" id="editGardenNameBtn" title="Đổi tên khu vườn">✏️</button>
+          </div>
+          <p class="muted-text" id="gardenSummaryText">
+            Chủ vườn: Khách hàng đô thị • Đồng bộ trực tiếp tới nông dân &amp; hệ thống tưới IoT tại Thủ Đức.
+          </p>
+        </div>
+
+        <div class="iot-env-strip">
+          <div class="env-chip">
+            <span class="env-label">Nhiệt độ nhà màng</span>
+            <strong id="envTempVal">27.4°C</strong>
+          </div>
+          <div class="env-chip">
+            <span class="env-label">Độ ẩm không khí</span>
+            <strong id="envAirVal">68%</strong>
+          </div>
+          <div class="env-chip">
+            <span class="env-label">Tiết kiệm nước IoT</span>
+            <strong class="text-green" id="envWaterSaveVal">46%</strong>
+          </div>
+        </div>
+
+        <div class="timelapse-controls">
+          <div class="day-counter">
+            <span class="env-label">Ngày vận hành</span>
+            <strong id="simDayCounter">Ngày 18</strong>
+          </div>
+          <div class="timelapse-btns">
+            <button class="btn btn-outline btn-sm" id="advance1DayBtn">+1 Ngày</button>
+            <button class="btn btn-outline btn-sm" id="advance3DaysBtn">+3 Ngày</button>
+            <button class="btn btn-primary btn-sm" id="toggleAutoSimBtn">▶ Mô phỏng tự động</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split Workspace: Left = Interactive Plots, Right = Growth Inspector -->
+      <div class="garden-workspace">
+        <!-- LEFT COLUMN -->
+        <div class="workspace-left">
+          <div class="card section-card">
+            <div class="section-header">
+              <div>
+                <h2>Các Ô Luống Của Bạn</h2>
+                <p class="muted-text">Nhấp vào từng ô đất để xem chi tiết phát triển hoặc tương tác trực tiếp</p>
+              </div>
+              <select id="packageQuickSelect" class="select-input" aria-label="Chọn gói thuê vườn">
+                <option value="basic">Gói Trải Nghiệm (5m² - 499k)</option>
+                <option value="standard" selected>Gói Gia Đình (7m² - 799k)</option>
+                <option value="premier">Gói Chuyên Biệt (10m² - 1.199k)</option>
+              </select>
+            </div>
+
+            <div class="plots-grid" id="plotsGrid">
+              <!-- Rendered dynamically by app.js -->
+            </div>
+
+            <!-- Interactive Action Bar for Selected Plot -->
+            <div class="action-dock" id="actionDock">
+              <div class="dock-header">
+                <strong id="dockSelectedTitle">Ô A1 • Đang chọn</strong>
+                <span class="muted-text" id="dockSyncHint">Lệnh bấm sẽ đồng bộ IoT &amp; điện thoại nông dân</span>
+              </div>
+              <div class="dock-buttons">
+                <button class="action-btn action-seed" id="btnPlantSeed">
+                  <span>🌱</span>
+                  <div>
+                    <strong>Chọn / Gieo giống</strong>
+                    <small>Đổi giống cây mới</small>
+                  </div>
+                </button>
+                <button class="action-btn action-water" id="btnWaterPlot">
+                  <span>💧</span>
+                  <div>
+                    <strong>Tưới nhỏ giọt IoT</strong>
+                    <small>+18% độ ẩm đất</small>
+                  </div>
+                </button>
+                <button class="action-btn action-fert" id="btnFertilizePlot">
+                  <span>🌿</span>
+                  <div>
+                    <strong>Bón phân hữu cơ</strong>
+                    <small>+20% dinh dưỡng</small>
+                  </div>
+                </button>
+                <button class="action-btn action-shield" id="btnBioProtect">
+                  <span>🛡️</span>
+                  <div>
+                    <strong>Phòng sâu sinh học</strong>
+                    <small>Dịch tỏi ớt + nhà lưới</small>
+                  </div>
+                </button>
+                <button class="action-btn action-harvest" id="btnHarvestPlot">
+                  <span>🧺</span>
+                  <div>
+                    <strong>Thu hoạch định danh</strong>
+                    <small>Xuất mã QR truy xuất</small>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Digital Farming Log -->
+          <div class="card section-card">
+            <div class="section-header">
+              <div>
+                <h3>Nhật Ký Trồng Trọt Số &amp; Lệnh Nông Dân</h3>
+                <p class="muted-text">Minh bạch hóa từng thao tác chăm sóc theo chuẩn VietGAP/Organic</p>
+              </div>
+              <span class="badge badge-outline">Đồng bộ thời gian thực</span>
+            </div>
+            <div class="digital-log" id="digitalLogList">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: PLANT GROWTH INSPECTOR -->
+        <div class="workspace-right">
+          <div class="card inspector-card" id="inspectorPanel">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KHO GIỐNG CÂY -->
+    <section class="tab-panel" id="tab-catalog">
+      <div class="card catalog-hero">
+        <div>
+          <span class="badge badge-green">🌿 Chuẩn Hạt Giống VietGAP &amp; Đặc Sản Hữu Cơ</span>
+          <h1>Thư Viện Giống Cây Tương Tác MY FARM</h1>
+          <p class="muted-text">
+            Khám phá thông số sinh trưởng chi tiết của từng giống rau hữu cơ, xem trước chu kỳ 5 giai đoạn phát triển và gieo trồng trực tiếp vào ô vườn của bạn.
+          </p>
+        </div>
+        <div class="catalog-filters">
+          <div class="filter-pills" id="catalogCategoryFilters">
+            <button class="pill active" data-cat="all">Tất cả giống (8)</button>
+            <button class="pill" data-cat="Rau ăn lá">Rau ăn lá</button>
+            <button class="pill" data-cat="Rau ăn quả">Rau ăn quả</button>
+            <button class="pill" data-cat="Rau gia vị">Rau gia vị</button>
+          </div>
+          <input type="search" id="catalogSearchInput" class="search-input" placeholder="Tìm tên cây, công dụng, món ăn..." />
+        </div>
+      </div>
+
+      <div class="catalog-layout">
+        <div class="catalog-grid" id="catalogGrid">
+          <!-- Rendered dynamically -->
+        </div>
+        <div class="card catalog-detail" id="catalogDetailPanel">
+          <!-- Selected crop deep-dive rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRỢ LÝ AI & CỘNG ĐỒNG -->
+    <section class="tab-panel" id="tab-ai">
+      <div class="ai-community-grid">
+        <!-- Left: AI Agent Chatbot -->
+        <div class="card ai-chat-card">
+          <div class="section-header">
+            <div>
+              <span class="badge badge-green">🤖 Trợ lý Nông nghiệp Cá nhân hóa</span>
+              <h2>AI Agent MY FARM</h2>
+              <p class="muted-text">Tự động đọc trạng thái vườn hiện tại, nhắc lịch chăm sóc &amp; gợi ý thực đơn từ rau sắp thu hoạch</p>
+            </div>
+          </div>
+
+          <div class="ai-quick-prompts" id="aiQuickPrompts">
+            <button class="chip-btn" data-prompt="Kiểm tra tình trạng các ô vườn của tôi hôm nay">🔍 Kiểm tra vườn hôm nay</button>
+            <button class="chip-btn" data-prompt="Gợi ý thực đơn nấu ăn từ rau sắp thu hoạch">🍲 Gợi ý thực đơn từ vườn</button>
+            <button class="chip-btn" data-prompt="Cách phòng trừ sâu bệnh không hóa chất?">🛡️ Phòng sâu bệnh hữu cơ</button>
+            <button class="chip-btn" data-prompt="Nên chọn gói thuê vườn nào cho gia đình?">📦 Tư vấn gói thuê vườn</button>
+          </div>
+
+          <div class="chat-messages" id="aiChatMessages">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <form class="chat-input-form" id="aiChatForm">
+            <input type="text" id="aiChatInput" placeholder="Hỏi AI về cây đang trồng, lịch tưới, sâu bệnh hoặc thực đơn..." required />
+            <button type="submit" class="btn btn-primary">Gửi</button>
+          </form>
+        </div>
+
+        <!-- Right: Harvest Basket, Menu Recommendations & Community Exchange -->
+        <div class="ai-side-col">
+          <div class="card section-card">
+            <div class="section-header">
+              <div>
+                <h3>🍲 Thực Đơn AI Gợi Ý Từ Vườn Bạn</h3>
+                <p class="muted-text">Cập nhật tự động dựa trên các giống cây sắp đến kỳ thu hoạch</p>
+              </div>
+            </div>
+            <div id="aiMenuSuggestions" class="menu-list"></div>
+          </div>
+
+          <div class="card section-card">
+            <div class="section-header">
+              <div>
+                <h3>🧺 Giỏ Thu Hoạch Định Danh &amp; Mã QR</h3>
+                <p class="muted-text">Đóng gói giấy phân hủy sinh học, in tên chủ vườn &amp; lịch giao</p>
+              </div>
+            </div>
+            <div id="harvestBasketList" class="basket-list"></div>
+          </div>
+
+          <div class="card section-card">
+            <div class="section-header">
+              <div>
+                <h3>🤝 Sàn Trao Đổi Nông Sản Dư Thừa</h3>
+                <p class="muted-text">Cộng đồng chủ vườn Làng ĐH tặng hoặc đổi rau tươi (phí sàn 10% theo mô hình)</p>
+              </div>
+            </div>
+            <div id="communityExchangeList" class="community-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DỰ ÁN MY FARM (TỪ FILE PDF SV_STARTUP IX) -->
+    <section class="tab-panel" id="tab-project">
+      <div class="card project-banner">
+        <div class="project-banner-content">
+          <span class="badge badge-green">🏆 SV_STARTUP - LẦN THỨ IX • Lĩnh vực: Nông nghiệp, Môi trường, Năng lượng</span>
+          <h1>DỰ ÁN MY FARM <small>("Gieo Trồng Qua Games - Thu Hoạch Tận Tay")</small></h1>
+          <p>
+            Giải pháp nông nghiệp số hai mặt do nhóm sinh viên <strong>Dream Hope</strong> (Khoa Quản trị Kinh doanh — Chuyên ngành Thương mại điện tử, Trường Cao đẳng Công Thương TP. Hồ Chí Minh) phát triển, kết nối cư dân đô thị khao khát thực phẩm sạch với nông hộ vùng ven.
+          </p>
+          <div class="project-meta-pills">
+            <span>🏫 Trường CĐ Công Thương TP.HCM</span>
+            <span>📍 Thí điểm: Làng ĐH Quốc gia TP.HCM (500 m² / 50 ô)</span>
+            <span>📅 Tháng 11/2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Core Innovations & Sustainability Impact -->
+      <div class="project-two-col">
+        <div class="card section-card">
+          <h2>💡 4 Điểm Đổi Mới Sáng Tạo Cốt Lõi</h2>
+          <div class="innovation-list" id="projectInnovations"></div>
+        </div>
+        <div class="card section-card">
+          <h2>🌍 Tác Động Bền Vững &amp; Chỉ Số Thí Điểm</h2>
+          <div class="impact-grid" id="projectImpacts"></div>
+        </div>
+      </div>
+
+      <!-- Subscription Packages -->
+      <div class="card section-card">
+        <div class="section-header">
+          <div>
+            <h2>📦 Cấu Trúc Gói Thuê Mảnh Vườn &amp; Canh Tác Định Kỳ</h2>
+            <p class="muted-text">Bạn có thể chọn trực tiếp một gói để áp dụng vào tab Vườn Tương Tác</p>
+          </div>
+        </div>
+        <div class="packages-grid" id="projectPackagesGrid"></div>
+      </div>
+
+      <!-- Financial Metrics & Roadmap -->
+      <div class="project-two-col">
+        <div class="card section-card">
+          <h2>📈 Dự Toán Thí Điểm &amp; Dự Phóng 3 Năm</h2>
+          <div class="finance-highlights">
+            <div class="fin-box">
+              <span>Tổng CAPEX ban đầu</span>
+              <strong>140.000.000 VNĐ</strong>
+              <small>Thuê đất 500m², nhà lưới 50 luống, IoT, 8 Camera IP</small>
+            </div>
+            <div class="fin-box">
+              <span>Vốn khởi động</span>
+              <strong>200.000.000 VNĐ</strong>
+              <small>140tr CAPEX + 60tr Vốn lưu động 3 tháng đầu</small>
+            </div>
+            <div class="fin-box">
+              <span>Điểm hòa vốn (BEP)</span>
+              <strong>~38,5 khách hàng</strong>
+              <small>ARPU 892k/tháng • Đóng góp 572k/khách/tháng</small>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Chỉ tiêu tài chính</th>
+                  <th>Năm 1 (50 → 200 khách)</th>
+                  <th>Năm 2 (800 khách + B2B)</th>
+                  <th>Năm 3 (2.500 khách + B2B)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Tổng Doanh thu</td>
+                  <td>914.300.000 đ</td>
+                  <td>7.257.600.000 đ</td>
+                  <td>20.467.200.000 đ</td>
+                </tr>
+                <tr>
+                  <td>Tổng Chi phí</td>
+                  <td>930.000.000 đ</td>
+                  <td>5.970.000.000 đ</td>
+                  <td>15.048.000.000 đ</td>
+                </tr>
+                <tr>
+                  <td><strong>EBITDA</strong></td>
+                  <td>-15.700.000 đ (Gần hòa vốn)</td>
+                  <td class="text-green"><strong>+1.287.600.000 đ (17,7%)</strong></td>
+                  <td class="text-green"><strong>+5.419.200.000 đ (26,5%)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card section-card">
+          <h2>🗓️ Lộ Trình Triển Khai 12 Tháng Đầu Tiên</h2>
+          <div class="roadmap-list" id="projectRoadmap"></div>
+        </div>
+      </div>
+
+      <!-- Team Dream Hope -->
+      <div class="card section-card">
+        <div class="section-header">
+          <div>
+            <h2>👥 Nhóm Dự Án Dream Hope &amp; Cố Vấn</h2>
+            <p class="muted-text">Liên hệ Trưởng nhóm: Nguyễn Thanh Huấn (CCQ2531C) • SĐT: 0943.444.958 • th.huan.key@gmail.com</p>
+          </div>
+          <span class="badge badge-outline">GVHD: ThS/Cô Nguyễn Phương Loan • nguyenphuongloan@hitu.edu.vn</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="projectTeamTable"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CHỌN GIỐNG CÂY -->
+  <div class="modal-backdrop" id="seedModal" hidden>
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="seedModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="seedModalTitle">🌱 Chọn Giống Cây Gieo Vào Ô A1</h3>
+          <p class="muted-text">Lựa chọn giống rau hữu cơ phù hợp với nhu cầu gia đình bạn</p>
+        </div>
+        <button class="icon-btn close-modal-btn" data-close="seedModal">✕</button>
+      </div>
+      <div class="seed-modal-grid" id="seedModalGrid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHIẾU THU HOẠCH & MÃ QR TRUY XUẤT -->
+  <div class="modal-backdrop" id="harvestModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="harvestModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="harvestModalTitle">🧺 Thu Hoạch Định Danh &amp; Truy Xuất QR</h3>
+          <p class="muted-text">Nông sản hữu cơ đạt chuẩn VietGAP từ Làng ĐH Quốc gia TP.HCM</p>
+        </div>
+        <button class="icon-btn close-modal-btn" data-close="harvestModal">✕</button>
+      </div>
+      <div id="harvestModalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+</body>
+</html>
